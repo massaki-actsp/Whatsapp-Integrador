@@ -1,0 +1,32 @@
+<style>
+#agenda{padding:22px}#agenda h2{font-size:23px}#agenda .row{margin:12px 0}#agenda select{font:inherit;padding:10px;border-radius:8px;background:white;border:1px solid #cad8dc}
+#agenda table{min-width:790px}#agenda td{white-space:normal}#agenda a{color:#026751;font-weight:600}
+#agenda .preview{border:1px solid #c9e2db;background:#f2faf7;padding:14px;border-radius:12px;margin:15px 0}
+#agenda .preview p{white-space:pre-line;color:#163e35}
+#agenda input[type=file]{max-width:100%}#agenda input::file-selector-button{border:none;padding:5px 12px;color:#00674d;background:#dcf8ee;border-radius:5px}
+#agenda .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:15px 0}
+.kpis div{padding:12px 16px;background:#f2f6f7;border-radius:10px;color:#465d65}.kpis strong{display:block;font-size:24px;color:#14383a}
+#agenda [hidden]{display:none}#agenda .kpis div:nth-child(2){background:#e2f8ee}#agenda .kpis div:nth-child(3){background:#fff3e1}
+</style>
+<section id="agenda">
+<div class="row spread"><h2>Presença nas consultas</h2><a id="modelo" download="modelo-consultas.csv">Baixar modelo CSV ↓</a></div>
+<p>Uma linha por consulta · Nome, telefone com DDI, data e hora de Brasília · Até 200 por lote</p>
+<div class="row">
+<input type="file" id="arquivo" accept=".csv,text/csv" aria-label="Lista de consultas">
+<select id="canal" aria-label="Forma de resposta"><option value="enquete">Enquete no WhatsApp</option><option value="enquete_descartavel">Enquete descartável imediata</option><option value="enquete_ao_alterar">Enquete descartável por tentativa de alteração</option><option value="links">Links com resposta preenchida</option></select>
+<button id="revisar">Revisar lista</button></div>
+<p id="explica"></p>
+<div id="revisao" hidden>
+<div class="preview"><b>Exemplo do primeiro lembrete</b><p id="amostra"></p></div>
+<div class="scroll" style="max-height:245px"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Data</th><th>Hora</th></tr></thead><tbody id="prev"></tbody></table></div>
+<div class="row spread"><label><input id="autoriza" type="checkbox"> Revisei os horários e tenho autorização para contatar estes números.</label>
+<button id="disparar" class="primary" disabled>Enviar lembretes</button></div></div>
+<div id="msgAgenda" role="status"></div><p id="filaResumo" role="status"></p>
+<div class="kpis"><div>Consultas<strong id="nTotal">0</strong></div><div>Confirmadas<strong id="nSim">0</strong></div><div>Não comparecerão<strong id="nNao">0</strong></div><div>Sem resposta<strong id="nEspera">0</strong></div></div>
+<div class="row spread"><input type="search" id="buscaAgenda" placeholder="Nome ou telefone" aria-label="Pesquisar consultas"><select id="filtroAgenda" aria-label="Filtrar respostas"><option value="">Todas as respostas</option><option>Confirmada</option><option>Não comparecerá</option><option>Aguardando</option></select></div>
+<div class="scroll"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Data / Hora</th><th>Formato</th><th>Envio</th><th>Presença</th><th>Resposta em</th></tr></thead><tbody id="historico"></tbody></table></div>
+<div id="histEventos" hidden class="preview"><b>Histórico da enquete (últimos 100 eventos)</b>
+<div class="scroll" style="max-height:300px"><table><thead><tr><th>Data/hora</th><th>Evento</th><th>Anterior</th><th>Atual</th><th>Recibo / descarte</th><th>Motivo</th><th>Voto tentado</th></tr></thead><tbody id="histLista"></tbody></table></div>
+</div>
+<div id="semItens" class="empty">Nenhuma consulta nesta seleção.</div>
+</section>

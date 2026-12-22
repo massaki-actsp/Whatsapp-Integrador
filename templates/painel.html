@@ -1,0 +1,117 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mensagens · Integrador</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#152e36;font:14px/1.5 system-ui}main,header>div{width:min(1460px,94%);margin:auto}header{background:#10343c;color:white}header>div,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header>div{height:68px;font-size:17px;font-weight:650}svg{background:#5de4ba;color:#10343c;border-radius:10px;padding:7px}#status{margin-left:auto;font-size:13px;color:#ffd494}#status.ok{color:#79edc6}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.8px}h2{font-size:20px;letter-spacing:-.4px}p,small{color:#516975}small{font-size:12px}section{background:white;border:1px solid #dce4e6;border-radius:15px;margin:18px 0;overflow:hidden;box-shadow:0 3px 8px #16333c04}.pad{padding:21px}.spread{justify-content:space-between}.scroll{overflow:auto;max-height:420px}table{border-collapse:collapse;width:100%;text-align:left;font-size:13px;min-width:1080px}th,td{padding:13px 14px;border-bottom:1px solid #e6edef;vertical-align:top;overflow-wrap:anywhere;max-width:175px}th{background:#edf3f4;color:#47606a;position:sticky;top:0;font-size:12px;white-space:nowrap}td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(7){min-width:175px;max-width:330px;white-space:pre-wrap}td:nth-child(6){font:12px/1.5 monospace;color:#4f6570}tbody tr:hover{background:#f8fbfa}.tag{display:inline-block;border-radius:7px;background:#ebf1f5;color:#436070;padding:3px 8px;font-size:12px;font-weight:600;white-space:nowrap}.green{background:#dcf8ee;color:#00674d}.warn{background:#fff0d9;color:#884600}button,input,textarea{font:inherit;border-radius:8px;border:1px solid #cad8dc;padding:10px 12px;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:hover{background:#edf6f3}.primary{background:#006e57;color:white;border-color:#006e57}.primary:hover{background:#00523f}input:focus,textarea:focus{outline:2px solid #18a985}#busca{width:min(320px,100%)}.empty{text-align:center;padding:32px 12px;color:#56707b}.grid{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:16px;margin:17px 0 10px}label{font-weight:600;display:block}label input:not([type=checkbox]),textarea{display:block;width:100%;font-weight:400;margin-top:6px}textarea{resize:vertical}input[type=checkbox]{accent-color:#006e57}#lista article{padding:16px 22px;border-top:1px solid #dce4e6;display:flex;align-items:center;gap:12px;flex-wrap:wrap}article div{flex:1;min-width:160px;overflow-wrap:anywhere}article p{white-space:pre-wrap}.danger{color:#a82b38}#aviso{color:#006750;font-weight:600}#aviso.err{color:#a82b38}footer{padding:0 0 32px;color:#516975}#pags{padding:10px 20px}#pags button{padding:5px 10px}button:disabled{opacity:.45;cursor:default}@media(max-width:780px){.grid{grid-template-columns:1fr}.pad{padding:15px}header>div{font-size:15px}#status{font-size:11px}.scroll{max-height:320px}}
+</style>
+<header><div><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v13H10l-6 4zM8 9h8m-8 4h5"/></svg>Integrador<span id="status">● Conectando</span><button id="sair" style="color:#10343c">Sair</button></div></header>
+<main>{% if admin %}{% include 'agenda.html' %}{% endif %}
+<section><div class="row spread pad"><div><h1>Mensagens recebidas</h1><p id="hora">Atualização automática a cada 3 segundos</p></div><input type="search" id="busca" placeholder="Buscar nome, número ou mensagem" aria-label="Pesquisar mensagens"></div>
+<div class="scroll"><table><thead><tr><th>Data / Hora</th><th>Tipo</th><th>Título</th><th>Remetente</th><th>Conversa</th><th>ID da mensagem</th><th>Conteúdo da mensagem</th><th>Resposta</th></tr></thead><tbody id="linhas"></tbody></table></div>
+<div id="vazio" class="empty">Aguardando mensagens…</div>
+<div class="row spread" id="pags"><small id="total"></small><div class="row"><button id="ant">Anterior</button><button id="prox">Próxima</button></div></div></section>
+<section {% if not admin %}hidden{% endif %}><form id="form" class="pad">
+<div class="row spread"><h2 id="titulo">Nova resposta programada</h2><span class="tag green">Conversas individuais</span></div>
+<p>Escolha entre a mensagem inteira e uma palavra ou frase dentro dela. Maiúsculas e espaços extras são ignorados. Os acentos contam. A regra exata tem prioridade, seguida da frase mais longa.</p>
+<div class="row" style="margin-top:16px"><label><input type="checkbox" id="contem"> Buscar palavra ou frase dentro da mensagem</label><label><input type="checkbox" id="autor" checked> Responder ao remetente</label></div><div class="grid"><label>Palavra ou frase<input id="frase" required maxlength="500" placeholder="Ex. Solicitar orçamento"></label>
+<label>Número fixo<input id="telefone" type="tel" disabled required maxlength="25" placeholder="+55 11 99999-9999"><small id="ajuda">Resposta na própria conversa.</small></label>
+<label>Resposta para o destinatário<textarea id="texto" required maxlength="3000" rows="2" placeholder="Escreva o texto que será enviado"></textarea></label></div>
+<div class="row spread"><label><input id="ativa" type="checkbox"> Ativar envio automático ao salvar</label><div class="row"><span role="status" id="aviso"></span><button type="button" id="cancelar" hidden>Cancelar</button><button class="primary">Salvar regra</button></div></div>
+</form>
+<div id="lista"></div></section>
+{% if admin %}<section class="pad"><h2>Privacidade e conexão</h2><p>Confirme sua senha para acessar o QR ou administrar mensagens. O QR fica visível por até 20 segundos.</p>
+<div class="row" style="margin:12px 0"><input type="password" id="senha" placeholder="Senha de administrador" autocomplete="off"><button id="qr">Ver QR Code</button><input id="pessoa" placeholder="ID exato do remetente"><button id="exportar">Exportar JSON</button><button class="danger" id="apagar">Apagar mensagens</button></div><div role="status" id="retorno"></div><img hidden id="img" alt="QR para vincular o WhatsApp" style="max-width:100%"></section>{% endif %}
+<footer>Histórico de {{dias}} dias · A tabela mostra as 300 mensagens mais recentes. Cada nova mensagem correspondente pode gerar um envio. As boas-vindas funcionam separadamente.</footer></main>
+<script nonce="{{g.nonce}}">
+const $=id=>document.getElementById(id);
+let dados={mensagens:[],regras:[]}, pagina=0, editando=0, anterior='', seq=0;
+async function api(url,body){
+ const r=await fetch('/ui/'+url,{headers:{'X-Painel':'{{token}}','Content-Type':'application/json'},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
+ if(r.status===401){location.replace('/login');throw Error('Sessão expirada')}
+ if(r.ok && url==='qr' && r.status===200)return r.blob();
+ if(!r.ok)throw Error([400,409].includes(r.status)?await r.text():'Recarregue a página e confira o Flask.');
+ return r.status===204?null:r.json()
+}
+function add(el,tag,txt,cls=''){const n=document.createElement(tag);n.textContent=txt;n.className=cls;el.append(n);return n}
+function tabela(){
+ const busca=$('busca').value.trim().toLowerCase();
+ const rows=dados.mensagens.filter(m=>Object.values(m).join(' ').toLowerCase().includes(busca));
+ pagina=Math.max(0,Math.min(pagina,Math.ceil(rows.length/10)-1));
+ let start=pagina*10;
+ $('linhas').replaceChildren();
+ for(const m of rows.slice(start,start+10)){
+ const tr=add($('linhas'),'tr',''),d=new Date(m.data);
+ const dt=add(tr,'td',d.toLocaleDateString('pt-BR'));add(dt,'br','');add(dt,'small',d.toLocaleTimeString('pt-BR'));
+ add(add(tr,'td',''),'span',m.grupo?'Grupo':'Individual','tag');
+ for(const k of ['titulo','remetente','conversa','id','conteudo'])add(tr,'td',m[k]);
+ const cel=add(tr,'td','');add(cel,'span',m.estado,'tag '+(m.estado==='Enviada'?'green':['Sem regra','Grupo ignorado','Simulação'].includes(m.estado)?'':'warn'));
+ if(m.telefone){add(cel,'br','');add(cel,'small',m.telefone.includes('@')?'Ao remetente':'+'+m.telefone)}
+ }
+ $('total').textContent=rows.length?(start+1)+'–'+Math.min(start+10,rows.length)+' de '+rows.length:'0 mensagens';
+ $('ant').disabled=!pagina;$('prox').disabled=start+10>=rows.length;
+ $('vazio').hidden=!!rows.length;$('vazio').textContent=busca?'Nenhum resultado.':'As novas mensagens aparecerão aqui quando a ponte estiver conectada.';
+}
+function destino(r){return r.telefone==='remetente'?'remetente':'+'+r.telefone}
+function modo(){
+ $('telefone').disabled=$('autor').checked;
+ $('ajuda').textContent=$('autor').checked?'Resposta na própria conversa.':'Inclua o código do país e o DDD.';
+}
+$('autor').onchange=modo;
+function editar(r){
+ editando=r?.id||0;$('form').reset();$('cancelar').hidden=!r;$('titulo').textContent=r?'Editar resposta':'Nova resposta programada';
+ if(r){for(const k of ['frase','telefone','texto'])$(k).value=r[k];$('ativa').checked=!!r.ativa;$('frase').focus()}
+ $('autor').checked=!r||r.telefone==='remetente';$('contem').checked=!!r?.contem;
+ if($('autor').checked)$('telefone').value='';
+ modo();
+}
+function aviso(msg,err=false){$('aviso').className=err?'err':'';$('aviso').textContent=msg}
+async function salvar(r){
+ try{await api('regra',r);if(!r.id||r.id===editando)editar(null);aviso(r.excluir?'Regra excluída.':'Regra salva.');await atualizar()}
+ catch(e){aviso(e.message,true)}
+}
+function regras(){
+ $('lista').replaceChildren();
+ for(const r of dados.regras){
+ const a=add($('lista'),'article','');
+ add(a,'span',r.ativa?'Ativa':'Pausada','tag '+(r.ativa?'green':''));
+ const div=add(a,'div','');add(div,'b',(r.contem?'Contém · ':'Exata · ')+r.frase+' → '+destino(r));add(div,'p',r.texto);
+ add(a,'button','Editar').onclick=()=>editar(r);
+ add(a,'button',r.ativa?'Pausar':'Ativar').onclick=()=>{if(r.ativa||confirm('Ativar envios para '+destino(r)+'?'))salvar({...r,ativa:!r.ativa})};
+ add(a,'button','Excluir','danger').onclick=()=>{if(confirm('Excluir esta regra?'))salvar({id:r.id,excluir:true})};
+ }
+}
+async function atualizar(){
+ const id=++seq;
+ try{const d=await api('dados');if(id!==seq)return;
+ dados=d;$('status').className=d.online?'ok':'';$('status').textContent=d.online?'● Ponte conectada':'● Ponte sem sinal';
+ $('hora').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR')+' · A cada 3 s';
+ const hash=JSON.stringify(d);if(hash!==anterior){tabela();regras();anterior=hash}
+ }catch(e){$('status').className='';$('status').textContent='● Sem conexão';$('hora').textContent='Confira o servidor e recarregue a página.'}
+}
+$('form').onsubmit=e=>{e.preventDefault();salvar({id:editando,frase:$('frase').value,contem:$('contem').checked,telefone:$('autor').checked?'remetente':$('telefone').value,texto:$('texto').value,ativa:$('ativa').checked})};
+$('cancelar').onclick=()=>editar(null);$('ant').onclick=()=>{pagina--;tabela()};$('prox').onclick=()=>{pagina++;tabela()};$('busca').oninput=()=>{pagina=0;tabela()};
+$('sair').onclick=async()=>{await api('sair',{});location.replace('/login')};
+window.onpageshow=e=>{if(e.persisted)location.reload()};
+{% if admin %}
+let timer;
+function esconder(){clearTimeout(timer);$('img').hidden=true;URL.revokeObjectURL($('img').src);$('img').removeAttribute('src')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)esconder()});
+for(const acao of ['qr','exportar','apagar'])$(acao).onclick=async()=>{
+ esconder();const senha=$('senha').value, remetente=$('pessoa').value.trim();$('senha').value='';
+ if(!senha || (acao!=='qr'&&!remetente))return $('retorno').textContent='Preencha a senha e, para dados, o ID.';
+ if(acao==='apagar'&&!confirm('Apagar definitivamente todas as mensagens relacionadas a '+remetente+' e seus envios pendentes?'))return;
+ try{
+ const r=await api(acao==='qr'?'qr':'titular',{senha,remetente,acao});
+ if(acao==='qr'){
+ $('retorno').textContent=r?'Abra Aparelhos conectados no celular.':'Nenhum QR disponível. Confira a ponte ou a sessão já conectada.';
+ if(r&&!document.hidden){$('img').src=URL.createObjectURL(r);$('img').hidden=false;timer=setTimeout(esconder,20000)}
+ }else{
+ $('retorno').textContent=r.total+' registro(s).';
+ if(acao==='exportar'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r)],{type:'application/json'}));a.download='mensagens.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ await atualizar();
+ }
+ }catch{$('retorno').textContent='Acesso negado ou falha na operação. Confira a senha.'}
+};
+{% endif %}
+{% if admin %}{% include 'agenda.js' %}{% endif %}
+atualizar();setInterval(atualizar,3000);
+</script></html>

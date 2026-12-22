@@ -1,0 +1,1 @@
+{"private":true,"engines":{"node":">=24.15"},"dependencies":{"dotenv":"^17.0.0","whatsapp-web.js":"1.34.8"},"overrides":{"puppeteer":"26.3.0","unzipper":"0.12.5","glob":"15.0.8","minimatch":"11.0.18"}}

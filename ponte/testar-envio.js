@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {executarEnvio}=require('./envio');
+(async()=>{
+ const j={id:'agenda:teste',telefone:'5511999990001',modo:'enquete',texto:'teste',opcoes:['Confirmar','Recusar']};
+ let tentativas=0,envios=0;
+ const logs=[];
+ const opt={esperar:async()=>{},log:x=>logs.push(x)};
+ const a={enviar:async(c,jid,job,out)=>{envios++;out.estado='Enviada';}};
+ let c={getNumberId:async()=>{if(++tentativas<3)throw Error('Execution context destroyed telefone 5511999990001');return {_serialized:'1000@lid'};}};
+ let r=await executarEnvio(c,a,j,opt);
+ assert.equal(r.estado,'Enviada');assert.equal(tentativas,3);assert.equal(envios,1);
+ c={getNumberId:async()=>{throw Error('Cannot find module WAWebQueryExistsJob');}};
+ r=await executarEnvio(c,a,j,opt);
+ assert.equal(r.estado,'Falhou');assert.equal(r.falha_etapa,'destinatario');assert.equal(r.falha_causa,'modulo_whatsapp');assert.equal(envios,1);
+ c={getNumberId:async()=>null};
+ assert.equal((await executarEnvio(c,a,j,opt)).estado,'Número inválido');
+ c={getNumberId:async()=>({_serialized:'1000@lid'})};
+ r=await executarEnvio(c,{enviar:async()=>{throw Error('teste');}},j,opt);
+ assert.equal(r.falha_etapa,'preparacao');assert.equal(r.estado,'Falhou');
+ r=await executarEnvio(c,{enviar:async(_,__,___,out)=>{out.estado='Sem confirmação';throw Error('timeout');}},j,opt);
+ assert.equal(r.falha_etapa,'envio');assert.equal(r.estado,'Sem confirmação');
+ assert(logs.every(x=>!x.includes('5511999990001')));
+ console.log('Envio simulado: retentativas somente de resolução, etapas distintas, nenhum dado pessoal no log.');
+})().catch(e=>{console.error(e);process.exitCode=1});

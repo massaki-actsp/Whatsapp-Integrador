@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar · Integrador</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui;background:#10343c;color:#11363b}form{background:white;padding:36px;border-radius:20px;width:min(76vw,340px)}small{color:#006e57;font-weight:700;letter-spacing:2px}input,button{display:block;box-sizing:border-box;width:100%;border-radius:8px;border:1px solid #bbcaca;padding:12px;margin:7px 0 18px;font:inherit}button{background:#006e57;color:white;font-weight:bold}p{color:#923219}</style>
+<form method="post"><small>INTEGRADOR</small><h1>Acesso ao painel</h1><label>Usuário<input name="usuario" autocomplete="username" required></label><label>Senha<input type="password" name="senha" autocomplete="current-password" required></label><button>Entrar</button><p role="alert"></p></form>
+<script nonce="{{g.nonce}}">document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault(); const d=new FormData(e.target);e.target.reset();
+ try{const r=await fetch('/login',{method:'POST',headers:{'X-Login':'1'},body:d});
+ if(r.ok)return location.replace('/');
+ document.querySelector('p').textContent=r.status===429?'Aguarde um minuto.':'Não foi possível entrar. Confira os dados.'}
+ catch{document.querySelector('p').textContent='Servidor indisponível.'}
+};</script></html>

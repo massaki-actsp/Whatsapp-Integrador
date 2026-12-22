@@ -1,0 +1,7 @@
+# Validação
+
+Antes, o lockfile da ponte original apontou 17 alertas (5 moderados e 12 altos). Depois de atualizar o Puppeteer para 26.3.0 e corrigir a resolução de glob, minimatch e unzipper, npm audit --include=optional reportou zero. Veja os dois JSON. No ambiente de execução os opcionais de RemoteAuth ficam desabilitados e scripts de instalação não são executados. O Chrome é externo. Não use RemoteAuth com esta configuração.
+
+O npm ainda emite aviso de descontinuação de fluent-ffmpeg 2.1.3, dependência de whatsapp-web.js. Não processamos áudio nem convertemos mídia. O override de Puppeteer altera a versão indicada pelo fornecedor da biblioteca. Foi validado o lançamento do Chromium, a construção do cliente e o fluxo de mensagens com cliente simulado. Verifique compatibilidade real com seu WhatsApp antes de ativar. A auditoria npm é uma fotografia dos avisos conhecidos, sem garantia de ausência de falhas. Repita npm ci e npm audit --include=optional a cada atualização.
+
+Foram exercitados em Linux o login, limites de tentativas, expiração de registros, isolamento de papéis, alteração de regra, confirmação de senha no QR, saída, duplicidade, comunicação simulada com dois contatos, exportação e exclusão. Execute python testar.py para a suíte SQLite. Com pgserver instalado em ambiente de teste isolado, python testar.py --pg também executa o SQL em PostgreSQL temporário e verifica que outra role não tem acesso ao esquema. A conexão TLS gerenciada pelo Supabase, o Windows e a sessão real não foram testados.

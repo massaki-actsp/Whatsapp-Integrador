@@ -1,0 +1,92 @@
+.env*
+*.db*
+*.sqlite*
+*.pem
+*.key
+*.crt
+*.log
+*.zip
+*.bak
+*.jsonl
+*.sql.gz
+*.dump
+*.csv
+*.xlsx
+*.png
+__pycache__/
+node_modules/
+.sessao/
+.wwebjs*/
+.integrador-privado/
+zap/
+.venv/
+.ruff_cache/
+regras.local.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+env/
+MailZAP/
+MailZAP-antigo/
+site-packages/
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# WhatsApp
+.wwebjs_auth/
+.wwebjs_cache/
+.wppconnect/
+sessions/
+session/
+tokens/
+auth_info/
+auth_info_baileys/
+whatsapp-session/
+whatsapp_session/
+chrome_profile/
+user_data/
+User Data/
+
+# Credenciais e segurança
+.env
+.env.*
+!.env.example
+credentials*.json
+client_secret*.json
+token*.json
+secrets*.json
+*.pem
+*.key
+
+# Banco de dados
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+
+# Arquivos temporários
+*.log
+*.tmp
+*.zip
+*.rar
+*.7z
+cache/
+logs/
+downloads/
+uploads/
+backups/
+
+# IDE
+.vscode/
+.idea/
+
+# Windows
+Thumbs.db
+desktop.ini
+

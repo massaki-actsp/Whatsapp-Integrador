@@ -1,0 +1,4 @@
+[
+  {"destino":"financeiro","se":{"titulo":["Equipe Alfa"],"remetente":["5511999999999@c.us"],"conteudo":["boleto","pagamento"]}},
+  {"destino":"comercial","se":{"titulo":["Vendas Teste"],"conteudo":["orçamento","cotação"]}}
+]
